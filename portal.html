@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VisaGuide Portal — Dashboard</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,300..800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1B2B4B; --ink-soft:#33456B; --paper:#F6F7F4; --card:#fff;
+  --stamp:#0E7C66; --stamp-red:#BE4438; --amber:#B07B12; --foil:#C9A227; --line:#DCE0DA;
+  --mono:'IBM Plex Mono',ui-monospace,monospace; --sans:'Archivo',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{font-family:var(--sans);background:var(--paper);color:var(--ink);min-height:100vh}
+h1,h2,h3,h4,h5{font-weight:700;letter-spacing:-.01em}
+.eyebrow{font-family:var(--mono);font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:var(--stamp);font-weight:600}
+.mono{font-family:var(--mono)}
+.btn{border-radius:6px;font-weight:600}
+.btn-stamp{background:var(--stamp);color:#fff}.btn-stamp:hover{background:#0A6553;color:#fff}
+.btn-ink{background:var(--ink);color:#fff}.btn-ink:hover{background:var(--ink-soft);color:#fff}
+.btn-outline-ink{border:1.5px solid var(--ink);color:var(--ink)}.btn-outline-ink:hover{background:var(--ink);color:#fff}
+.btn:focus-visible,a:focus-visible{outline:3px solid var(--foil);outline-offset:2px}
+.card{border:1px solid var(--line);border-radius:10px}
+.form-control:focus,.form-select:focus{border-color:var(--stamp);box-shadow:0 0 0 .2rem rgba(14,124,102,.15)}
+
+/* rubber-stamp status badges — signature element */
+.stamp-badge{display:inline-block;font-family:var(--mono);font-size:.68rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;border:2px dashed currentColor;border-radius:6px;padding:.22rem .6rem;transform:rotate(-2deg);background:#fff}
+.st-pending{color:var(--amber)} .st-inreview{color:#3556A6} .st-completed{color:var(--stamp)} .st-urgent{color:var(--stamp-red)}
+
+/* AUTH */
+#authView{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem 1rem;background:linear-gradient(160deg,#16233F 0%, #1B2B4B 55%, #273A63 100%)}
+.auth-card{background:#fff;border-radius:14px;max-width:440px;width:100%;padding:2.2rem;box-shadow:0 30px 80px -30px rgba(0,0,0,.55)}
+.auth-brand{font-weight:800;font-stretch:115%;letter-spacing:-.02em;font-size:1.5rem}
+.auth-brand .foil{color:var(--foil)}
+.demo-row{border:1.5px dashed var(--line);border-radius:8px;padding:.7rem .9rem;display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-top:.5rem;cursor:pointer;background:var(--paper)}
+.demo-row:hover{border-color:var(--stamp)}
+.demo-row small{color:var(--ink-soft)}
+.auth-mrz{font-family:var(--mono);font-size:.65rem;letter-spacing:.12em;color:var(--ink-soft);opacity:.5;margin-top:1.2rem;word-break:break-all}
+.auth-disclaimer{font-size:.72rem;color:var(--ink-soft);margin-top:1rem;border-top:1px solid var(--line);padding-top:.8rem}
+
+/* APP SHELL */
+#appView{display:none}
+.topbar{background:#fff;border-bottom:1px solid var(--line);padding:.7rem 1.25rem;position:sticky;top:0;z-index:1020;display:flex;align-items:center;gap:1rem}
+.topbar .brand{font-weight:800;font-stretch:115%;font-size:1.15rem}
+.topbar .brand .foil{color:var(--foil)}
+.role-pill{font-family:var(--mono);font-size:.65rem;letter-spacing:.14em;text-transform:uppercase;background:rgba(14,124,102,.1);color:var(--stamp);border-radius:999px;padding:.25rem .7rem;font-weight:600}
+.layout{display:flex;min-height:calc(100vh - 57px)}
+.sidebar{width:230px;background:#fff;border-right:1px solid var(--line);padding:1.25rem .9rem;flex-shrink:0}
+.side-link{display:flex;align-items:center;gap:.6rem;padding:.6rem .8rem;border-radius:8px;color:var(--ink);text-decoration:none;font-weight:500;font-size:.93rem;margin-bottom:.2rem;border:none;background:none;width:100%;text-align:left}
+.side-link:hover{background:var(--paper)}
+.side-link.active{background:var(--ink);color:#fff}
+.main{flex:1;padding:1.75rem;min-width:0}
+@media(max-width:860px){.sidebar{position:fixed;left:-240px;top:57px;bottom:0;z-index:1030;transition:left .2s}.sidebar.open{left:0;box-shadow:0 0 40px rgba(0,0,0,.3)}.main{padding:1.1rem}}
+.stat-card{border:1px solid var(--line);border-radius:10px;background:#fff;padding:1.1rem 1.25rem}
+.stat-card .num{font-size:1.9rem;font-weight:800;font-stretch:110%;line-height:1}
+.stat-card .lbl{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin-top:.35rem}
+.table thead th{font-family:var(--mono);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);font-weight:600;border-bottom-width:1px}
+.table td{vertical-align:middle;font-size:.92rem}
+.req-row{cursor:pointer}
+.req-row:hover{background:var(--paper)}
+
+/* wizard */
+.wiz-steps{display:flex;gap:.5rem;margin-bottom:1.5rem;flex-wrap:wrap}
+.wiz-step{font-family:var(--mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;padding:.35rem .8rem;border-radius:999px;border:1.5px solid var(--line);color:var(--ink-soft);background:#fff}
+.wiz-step.on{border-color:var(--stamp);color:var(--stamp);font-weight:600}
+.doc-suggest{border:1.5px dashed var(--stamp);background:rgba(14,124,102,.05);border-radius:8px;padding:.9rem 1.1rem;font-size:.88rem}
+
+/* chat */
+.chat-box{display:flex;flex-direction:column;height:420px;border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden}
+.chat-msgs{flex:1;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:.6rem}
+.bubble{max-width:78%;padding:.55rem .9rem;border-radius:12px;font-size:.9rem;line-height:1.45}
+.bubble .who{font-family:var(--mono);font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;opacity:.65;display:block;margin-bottom:.15rem}
+.bubble.me{align-self:flex-end;background:var(--ink);color:#fff;border-bottom-right-radius:3px}
+.bubble.them{align-self:flex-start;background:var(--paper);border:1px solid var(--line);border-bottom-left-radius:3px}
+.bubble.sys{align-self:center;background:none;border:1.5px dashed var(--line);color:var(--ink-soft);font-size:.78rem;font-family:var(--mono)}
+.bubble .file-chip{display:inline-flex;gap:.4rem;align-items:center;font-family:var(--mono);font-size:.75rem;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:6px;padding:.25rem .5rem;margin-top:.3rem}
+.bubble.them .file-chip{background:#fff;border-color:var(--line)}
+.chat-input{border-top:1px solid var(--line);padding:.6rem;display:flex;gap:.5rem}
+
+/* docs */
+.doc-card{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:8px;padding:.7rem 1rem;background:#fff;gap:.75rem;flex-wrap:wrap}
+.doc-card .name{font-weight:600;font-size:.92rem;word-break:break-all}
+.doc-card .meta{font-family:var(--mono);font-size:.7rem;color:var(--ink-soft)}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:2rem;text-align:center;color:var(--ink-soft);background:#fff;cursor:pointer}
+.drop.drag{border-color:var(--stamp);background:rgba(14,124,102,.05)}
+
+/* notifications */
+.notif-dot{position:absolute;top:2px;right:2px;width:9px;height:9px;border-radius:50%;background:var(--stamp-red)}
+.notif-item{padding:.65rem .9rem;border-bottom:1px solid var(--line);font-size:.86rem}
+.notif-item.unread{background:rgba(14,124,102,.06)}
+.notif-item .t{font-family:var(--mono);font-size:.65rem;color:var(--ink-soft)}
+
+/* analytics bars */
+.bar-row{display:grid;grid-template-columns:130px 1fr 40px;align-items:center;gap:.7rem;margin-bottom:.55rem;font-size:.85rem}
+.bar-track{background:var(--paper);border:1px solid var(--line);border-radius:99px;height:14px;overflow:hidden}
+.bar-fill{height:100%;background:var(--stamp);border-radius:99px}
+.timeline{border-left:2px dashed var(--line);margin-left:.4rem;padding-left:1.1rem}
+.timeline .tl{position:relative;padding-bottom:.9rem;font-size:.85rem}
+.timeline .tl::before{content:"";position:absolute;left:-1.45rem;top:.3rem;width:10px;height:10px;border-radius:50%;background:var(--stamp)}
+.disc-mini{font-size:.72rem;color:var(--ink-soft);border-top:1px dashed var(--line);margin-top:2rem;padding-top:.8rem}
+.demo-banner{background:#FDF6EC;border:1.5px dashed var(--amber);border-radius:8px;padding:.55rem .9rem;font-size:.8rem;color:#7a5a10;margin-bottom:1.25rem;font-family:var(--mono)}
+.toast-container{z-index:2000}
+</style>
+</head>
+<body>
+
+<!-- ===================== AUTH VIEW ===================== -->
+<div id="authView">
+  <div class="auth-card">
+    <div class="auth-brand mb-1">Visa<span class="foil">Guide</span> <span style="font-weight:400;font-size:.95rem;color:var(--ink-soft)">Portal</span></div>
+    <p class="mb-3" style="color:var(--ink-soft);font-size:.92rem">Sign in to manage your visa assistance requests.</p>
+
+    <ul class="nav nav-tabs mb-3" role="tablist">
+      <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#loginTab" type="button">Sign in</button></li>
+      <li class="nav-item"><button class="nav-link" id="registerTabBtn" data-bs-toggle="tab" data-bs-target="#regTab" type="button">Create account</button></li>
+    </ul>
+
+    <div class="tab-content">
+      <div class="tab-pane fade show active" id="loginTab">
+        <form id="loginForm" novalidate>
+          <div class="mb-2"><label class="form-label" for="liEmail">Email</label><input type="email" required class="form-control" id="liEmail" autocomplete="email"></div>
+          <div class="mb-3"><label class="form-label" for="liPass">Password</label><input type="password" required class="form-control" id="liPass" autocomplete="current-password"></div>
+          <button class="btn btn-stamp w-100" type="submit">Sign in</button>
+          <div id="loginErr" class="text-danger small mt-2" style="display:none">No account found with those details. Try a demo account below or register.</div>
+        </form>
+        <button class="btn btn-outline-ink w-100 mt-2" onclick="alert('Hook this button to Google OAuth (e.g. Firebase Auth or Passport.js) in production.')">Continue with Google</button>
+
+        <div class="mt-3">
+          <div class="eyebrow mb-1">Demo accounts — one click</div>
+          <div class="demo-row" onclick="demoLogin('customer')"><div><strong>Customer</strong><br><small>sara@example.com</small></div><span class="stamp-badge st-completed">User</span></div>
+          <div class="demo-row" onclick="demoLogin('agent')"><div><strong>Support agent</strong><br><small>amna@visaguide.co</small></div><span class="stamp-badge st-inreview">Agent</span></div>
+          <div class="demo-row" onclick="demoLogin('admin')"><div><strong>Admin</strong><br><small>admin@visaguide.co</small></div><span class="stamp-badge st-urgent">Admin</span></div>
+        </div>
+      </div>
+
+      <div class="tab-pane fade" id="regTab">
+        <form id="regForm" novalidate>
+          <div class="mb-2"><label class="form-label" for="rName">Full name</label><input required class="form-control" id="rName" autocomplete="name"></div>
+          <div class="mb-2"><label class="form-label" for="rEmail">Email</label><input type="email" required class="form-control" id="rEmail" autocomplete="email"></div>
+          <div class="mb-2"><label class="form-label" for="rPhone">Phone (for OTP — optional)</label><input class="form-control" id="rPhone" autocomplete="tel"></div>
+          <div class="mb-3"><label class="form-label" for="rPass">Password</label><input type="password" required minlength="6" class="form-control" id="rPass" autocomplete="new-password"></div>
+          <button class="btn btn-stamp w-100" type="submit">Create account</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="auth-disclaimer">We are not a government agency, embassy, or visa-issuing authority. We do not process or approve visa applications — we provide guidance, assistance and document preparation only.</div>
+    <div class="auth-mrz">P&lt;VISAGUIDE&lt;&lt;SECURE&lt;PORTAL&lt;&lt;ROLE&lt;BASED&lt;ACCESS&lt;&lt;&lt;</div>
+  </div>
+</div>
+
+<!-- ===================== APP VIEW ===================== -->
+<div id="appView">
+  <div class="topbar">
+    <button class="btn btn-sm btn-outline-ink d-inline-flex d-lg-none" id="menuBtn" aria-label="Menu">☰</button>
+    <a class="brand text-decoration-none" style="color:var(--ink)" href="index.html">Visa<span class="foil">Guide</span></a>
+    <span class="role-pill" id="rolePill">Customer</span>
+    <div class="ms-auto d-flex align-items-center gap-2">
+      <div class="dropdown">
+        <button class="btn btn-sm btn-outline-ink position-relative" data-bs-toggle="dropdown" aria-label="Notifications">🔔<span class="notif-dot" id="notifDot" style="display:none"></span></button>
+        <div class="dropdown-menu dropdown-menu-end p-0" style="width:320px;max-height:340px;overflow:auto" id="notifMenu"></div>
+      </div>
+      <div class="dropdown">
+        <button class="btn btn-sm btn-ink" data-bs-toggle="dropdown"><span id="userName">User</span> ▾</button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li><button class="dropdown-item" onclick="nav('profile')">My profile</button></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><button class="dropdown-item text-danger" onclick="logout()">Sign out</button></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="layout">
+    <nav class="sidebar" id="sidebar"></nav>
+    <main class="main" id="main"></main>
+  </div>
+</div>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3" id="toasts"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+/* =====================================================================
+   VisaGuide Portal — front-end MVP
+   All data lives in memory (resets on refresh). Every function that
+   touches `DB` is where you would call your real backend API instead
+   (Node/Express + MySQL/MongoDB, uploads to S3, chat via Socket.io).
+   ===================================================================== */
+
+const COUNTRIES = ["United Kingdom","United States","Canada","Schengen Area","UAE","Australia","Türkiye","Malaysia","Other"];
+const VISA_TYPES = ["Tourist Visa","Student Visa","Work Visa","Business Visa","Family / Spouse Visa","Transit Visa"];
+const DOC_SUGGESTIONS = {
+  "Tourist Visa":["Passport (valid 6+ months)","Passport-size photos","Bank statements (last 6 months)","Travel itinerary / bookings","Employment or business proof","Cover letter"],
+  "Student Visa":["Passport","Admission / offer letter","Proof of funds or sponsorship","Academic transcripts","English test results (IELTS/TOEFL)","Tuition payment receipt"],
+  "Work Visa":["Passport","Job offer / contract","Employer sponsorship documents","CV and qualifications","Police clearance certificate","Medical examination report"],
+  "Business Visa":["Passport","Invitation letter from host company","Company registration documents","Bank statements","Travel insurance"],
+  "Family / Spouse Visa":["Passport","Marriage / birth certificates","Sponsor's status documents","Proof of relationship","Financial evidence"],
+  "Transit Visa":["Passport","Onward ticket","Visa for destination country"]
+};
+
+/* ---------- seed data ---------- */
+const now = Date.now(), H = 3600e3, D = 24*H;
+const DB = {
+  users:[
+    {id:"u1",role:"customer",name:"Sara Ahmed",email:"sara@example.com",pass:"demo123",phone:"+92 300 0000000",nationality:"Pakistan"},
+    {id:"u2",role:"customer",name:"Bilal Khan",email:"bilal@example.com",pass:"demo123",phone:"",nationality:"Pakistan"},
+    {id:"a1",role:"agent",name:"Amna Raza",email:"amna@visaguide.co",pass:"demo123"},
+    {id:"a2",role:"agent",name:"Omar Siddiqui",email:"omar@visaguide.co",pass:"demo123"},
+    {id:"ad1",role:"admin",name:"Site Admin",email:"admin@visaguide.co",pass:"demo123"},
+  ],
+  categories:["Tourist Visa","Student Visa","Work Visa","Business Visa","Family / Spouse Visa","Transit Visa"],
+  requests:[
+    {id:"VG-2481",userId:"u1",agentId:"a1",type:"Tourist Visa",countries:["United Kingdom"],urgency:"Standard",status:"In Review",created:now-6*D,notes:"First-time applicant, 2-week trip in September.",appointment:{requested:true,status:"Searching for slots",note:"VFS Islamabad preferred"},
+     timeline:[{t:now-6*D,e:"Request submitted"},{t:now-5*D,e:"Assigned to Amna Raza"},{t:now-3*D,e:"Status changed to In Review"},{t:now-1*D,e:"Appointment assistance requested"}]},
+    {id:"VG-2495",userId:"u1",agentId:"a2",type:"Student Visa",countries:["Canada"],urgency:"Urgent",status:"Pending",created:now-1*D,notes:"Fall intake, offer letter received from U of T.",appointment:{requested:false},
+     timeline:[{t:now-1*D,e:"Request submitted"},{t:now-1*D,e:"Assigned to Omar Siddiqui"}]},
+    {id:"VG-2440",userId:"u2",agentId:"a1",type:"Work Visa",countries:["UAE"],urgency:"Standard",status:"Completed",created:now-20*D,notes:"Employer-sponsored, Dubai.",appointment:{requested:true,status:"Slot confirmed",note:"Confirmed for 22 Jul, 10:30"},
+     timeline:[{t:now-20*D,e:"Request submitted"},{t:now-18*D,e:"Assigned to Amna Raza"},{t:now-10*D,e:"Status changed to In Review"},{t:now-2*D,e:"Status changed to Completed"}]},
+  ],
+  documents:[
+    {id:"d1",reqId:"VG-2481",userId:"u1",name:"passport_scan.pdf",size:412000,t:now-5*D,feedback:"Clear scan — accepted.",fbStatus:"ok"},
+    {id:"d2",reqId:"VG-2481",userId:"u1",name:"bank_statement_6m.pdf",size:1210000,t:now-4*D,feedback:"Please re-upload with the bank stamp visible on every page.",fbStatus:"fix"},
+    {id:"d3",reqId:"VG-2495",userId:"u1",name:"offer_letter_UofT.pdf",size:220000,t:now-1*D,feedback:"",fbStatus:""},
+  ],
+  chats:{ // reqId -> messages
+    "VG-2481":[
+      {from:"sys",text:"Chat started — messages are saved to your case file.",t:now-5*D},
+      {from:"a1",text:"Hi Sara, I'm Amna, your case manager. I've reviewed your details — your UK visitor application looks straightforward. Could you upload your last 6 months of bank statements?",t:now-5*D+H},
+      {from:"u1",text:"Hi Amna! Just uploaded them, please check.",t:now-4*D},
+      {from:"a1",text:"Got them. One issue: the statement needs the bank's stamp on every page. I've left feedback on the file. Also, shall I start looking for appointment slots at VFS Islamabad?",t:now-4*D+2*H},
+      {from:"u1",text:"Yes please, any weekday morning works for me.",t:now-1*D},
+    ],
+    "VG-2495":[{from:"sys",text:"Chat started — messages are saved to your case file.",t:now-1*D}],
+    "VG-2440":[{from:"sys",text:"Chat started — messages are saved to your case file.",t:now-20*D},
+      {from:"a1",text:"Your UAE work visa document pack is complete and your appointment is confirmed for 22 Jul, 10:30. Good luck!",t:now-2*D},
+      {from:"u2",text:"Thank you so much for the help!",t:now-2*D+H}],
+  },
+  notifications:[
+    {userId:"u1",text:"Feedback added on bank_statement_6m.pdf — action needed.",t:now-4*D,read:false},
+    {userId:"u1",text:"VG-2481 status changed to In Review.",t:now-3*D,read:true},
+    {userId:"a1",text:"New request VG-2495 submitted by Sara Ahmed.",t:now-1*D,read:false},
+    {userId:"ad1",text:"Weekly summary: 3 active requests, 1 completed.",t:now-1*D,read:false},
+  ],
+  faqs:[
+    {q:"Can you guarantee approval?",a:"No — decisions are made only by embassies. We help you prepare the strongest application."},
+    {q:"Do you submit for me?",a:"No, you submit through the official channel. We prepare everything so it's ready."},
+  ]
+};
+let seq = 2500;
+let me = null;               // current user
+let currentPage = "dashboard";
+let pageArg = null;
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtT = t => new Date(t).toLocaleString([], {day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+const fmtD = t => new Date(t).toLocaleDateString([], {day:"numeric",month:"short",year:"numeric"});
+const kb = n => n>1e6 ? (n/1e6).toFixed(1)+" MB" : Math.round(n/1e3)+" KB";
+const userById = id => DB.users.find(u=>u.id===id);
+const stampCls = s => ({Pending:"st-pending","In Review":"st-inreview",Completed:"st-completed"}[s]||"st-pending");
+const stampHTML = s => `<span class="stamp-badge ${stampCls(s)}">${esc(s)}</span>`;
+function toast(msg){
+  const el=document.createElement("div");
+  el.className="toast align-items-center show mb-2"; el.setAttribute("role","status");
+  el.innerHTML=`<div class="d-flex"><div class="toast-body">${esc(msg)}</div><button class="btn-close me-2 m-auto" onclick="this.closest('.toast').remove()"></button></div>`;
+  $("#toasts").appendChild(el); setTimeout(()=>el.remove(),4500);
+}
+function notify(userId,text){ DB.notifications.unshift({userId,text,t:Date.now(),read:false}); renderNotifs(); }
+
+/* ---------- auth ---------- */
+function demoLogin(role){
+  me = DB.users.find(u=>u.role===role);
+  enterApp();
+}
+$("#loginForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const u = DB.users.find(x=>x.email.toLowerCase()===$("#liEmail").value.trim().toLowerCase() && x.pass===$("#liPass").value);
+  if(!u){ $("#loginErr").style.display="block"; return; }
+  me=u; enterApp();
+});
+$("#regForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  if(!e.target.checkValidity()){e.target.reportValidity();return;}
+  const u={id:"u"+(++seq),role:"customer",name:$("#rName").value.trim(),email:$("#rEmail").value.trim(),phone:$("#rPhone").value.trim(),pass:$("#rPass").value,nationality:""};
+  DB.users.push(u); me=u;
+  notify(u.id,"Welcome to VisaGuide! Create your first request to get started.");
+  enterApp();
+});
+function logout(){ me=null; $("#appView").style.display="none"; $("#authView").style.display="flex"; }
+if(location.hash==="#register"){ setTimeout(()=>$("#registerTabBtn").click(),50); }
+
+function enterApp(){
+  $("#authView").style.display="none";
+  $("#appView").style.display="block";
+  $("#userName").textContent = me.name.split(" ")[0];
+  $("#rolePill").textContent = me.role==="agent"?"Support agent":me.role.charAt(0).toUpperCase()+me.role.slice(1);
+  currentPage="dashboard"; pageArg=null;
+  renderSidebar(); renderNotifs(); render();
+}
+
+/* ---------- navigation ---------- */
+const NAV = {
+  customer:[["dashboard","▦ Dashboard"],["newRequest","＋ New request"],["requests","📁 My requests"],["documents","🗂 Documents"],["appointments","📅 Appointments"],["profile","👤 Profile"]],
+  agent:[["dashboard","▦ Dashboard"],["queue","📋 My case queue"],["documents","🗂 Document review"]],
+  admin:[["dashboard","▦ Overview"],["allRequests","📋 All requests"],["users","👥 Users & roles"],["categories","🏷 Service categories"],["content","📝 Content / FAQs"],["monitor","💬 Chat monitor"]],
+};
+function renderSidebar(){
+  $("#sidebar").innerHTML = NAV[me.role].map(([k,l])=>
+    `<button class="side-link ${k===currentPage?'active':''}" onclick="nav('${k}')">${l}</button>`).join("")
+    + `<div class="disc-mini">Not a government agency. Guidance &amp; document preparation only.</div>`;
+}
+function nav(page,arg=null){ currentPage=page; pageArg=arg; renderSidebar(); render(); $("#sidebar").classList.remove("open"); window.scrollTo(0,0); }
+$("#menuBtn").addEventListener("click",()=>$("#sidebar").classList.toggle("open"));
+
+/* ---------- notifications ---------- */
+function renderNotifs(){
+  if(!me) return;
+  const mine = DB.notifications.filter(n=>n.userId===me.id);
+  $("#notifDot").style.display = mine.some(n=>!n.read)?"block":"none";
+  $("#notifMenu").innerHTML = mine.length? mine.slice(0,12).map(n=>
+    `<div class="notif-item ${n.read?'':'unread'}">${esc(n.text)}<div class="t">${fmtT(n.t)}</div></div>`).join("")
+    + `<div class="p-2 text-center"><button class="btn btn-sm btn-outline-ink" onclick="DB.notifications.forEach(n=>{if(n.userId===me.id)n.read=true});renderNotifs()">Mark all read</button></div>`
+    : `<div class="notif-item">No notifications yet.</div>`;
+}
+
+/* ---------- render router ---------- */
+function render(){
+  const M=$("#main");
+  const banner = `<div class="demo-banner">DEMO MODE — data is stored in memory and resets on refresh. Connect these screens to your backend API for production.</div>`;
+  const pages = {
+    dashboard: me.role==="customer"?custDashboard:me.role==="agent"?agentDashboard:adminDashboard,
+    newRequest, requests:custRequests, documents: me.role==="customer"?custDocs:docReview,
+    appointments, profile, requestDetail, queue:agentQueue, allRequests:adminRequests,
+    users:adminUsers, categories:adminCategories, content:adminContent, monitor:adminMonitor,
+  };
+  M.innerHTML = banner + (pages[currentPage]||custDashboard)();
+  afterRender();
+}
+function afterRender(){
+  const box=$("#chatMsgs"); if(box) box.scrollTop=box.scrollHeight;
+  const drop=$("#dropZone");
+  if(drop){
+    drop.addEventListener("dragover",e=>{e.preventDefault();drop.classList.add("drag")});
+    drop.addEventListener("dragleave",()=>drop.classList.remove("drag"));
+    drop.addEventListener("drop",e=>{e.preventDefault();drop.classList.remove("drag");handleFiles(e.dataTransfer.files)});
+  }
+}
+
+/* ============ CUSTOMER ============ */
+function myReqs(){ return DB.requests.filter(r=>r.userId===me.id); }
+
+function custDashboard(){
+  const rs=myReqs();
+  const open=rs.filter(r=>r.status!=="Completed").length;
+  const docs=DB.documents.filter(d=>d.userId===me.id);
+  const fix=docs.filter(d=>d.fbStatus==="fix").length;
+  return `
+  <div class="eyebrow">Dashboard</div>
+  <h2 class="mb-4">Welcome back, ${esc(me.name.split(" ")[0])}</h2>
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3"><div class="stat-card"><div class="num">${rs.length}</div><div class="lbl">Total requests</div></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-card"><div class="num">${open}</div><div class="lbl">Active cases</div></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-card"><div class="num">${docs.length}</div><div class="lbl">Documents</div></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-card"><div class="num" style="color:${fix? 'var(--stamp-red)':'var(--stamp)'}">${fix}</div><div class="lbl">Docs needing fixes</div></div></div>
+  </div>
+  <div class="d-flex gap-2 mb-4 flex-wrap">
+    <button class="btn btn-stamp" onclick="nav('newRequest')">＋ Start a new request</button>
+    <button class="btn btn-outline-ink" onclick="nav('requests')">View my requests</button>
+  </div>
+  <h5 class="mb-3">Recent requests</h5>
+  ${reqTable(rs.slice(0,5))}`;
+}
+
+function reqTable(rs,showUser=false){
+  if(!rs.length) return `<div class="card p-4 text-center" style="color:var(--ink-soft)">No requests yet. Start one to begin — it takes about two minutes.</div>`;
+  return `<div class="card p-0"><div class="table-responsive"><table class="table mb-0">
+  <thead><tr><th>Case</th>${showUser?"<th>Customer</th>":""}<th>Service</th><th>Country</th><th>Urgency</th><th>Status</th><th>Created</th></tr></thead>
+  <tbody>${rs.map(r=>`<tr class="req-row" onclick="nav('requestDetail','${r.id}')">
+    <td class="mono fw-semibold">${r.id}</td>${showUser?`<td>${esc(userById(r.userId)?.name||"—")}</td>`:""}
+    <td>${esc(r.type)}</td><td>${esc(r.countries.join(", "))}</td>
+    <td>${r.urgency==="Urgent"?'<span class="stamp-badge st-urgent">Urgent</span>':"Standard"}</td>
+    <td>${stampHTML(r.status)}</td><td class="mono" style="font-size:.8rem">${fmtD(r.created)}</td></tr>`).join("")}
+  </tbody></table></div></div>`;
+}
+
+/* --- new request wizard --- */
+let wiz={step:1,type:"",countries:[],urgency:"Standard",notes:"",appt:false};
+function newRequest(){
+  wiz = wiz.step? wiz : {step:1,type:"",countries:[],urgency:"Standard",notes:"",appt:false};
+  const steps=["Service","Details","Documents & review"];
+  let body="";
+  if(wiz.step===1){
+    body=`<div class="row g-3">
+      <div class="col-md-6"><label class="form-label">Visa type</label>
+        <select class="form-select" id="wType">${DB.categories.map(t=>`<option ${wiz.type===t?"selected":""}>${t}</option>`).join("")}</select></div>
+      <div class="col-md-6"><label class="form-label">Destination countries (select one or more)</label>
+        <select class="form-select" id="wCountries" multiple size="6">${COUNTRIES.map(c=>`<option ${wiz.countries.includes(c)?"selected":""}>${c}</option>`).join("")}</select>
+        <div class="form-text">Hold Ctrl / Cmd to select multiple.</div></div>
+      <div class="col-12"><button class="btn btn-stamp" onclick="wizNext(1)">Continue</button></div></div>`;
+  } else if(wiz.step===2){
+    body=`<div class="row g-3">
+      <div class="col-md-6"><label class="form-label">Urgency</label>
+        <select class="form-select" id="wUrg"><option ${wiz.urgency==="Standard"?"selected":""}>Standard</option><option ${wiz.urgency==="Urgent"?"selected":""}>Urgent</option></select></div>
+      <div class="col-md-6 d-flex align-items-end"><div class="form-check">
+        <input class="form-check-input" type="checkbox" id="wAppt" ${wiz.appt?"checked":""}>
+        <label class="form-check-label" for="wAppt">I also need help securing an embassy appointment slot</label></div></div>
+      <div class="col-12"><label class="form-label">Tell us about your situation</label>
+        <textarea class="form-control" id="wNotes" rows="4" placeholder="Travel dates, purpose, previous visas or refusals, anything relevant…">${esc(wiz.notes)}</textarea></div>
+      <div class="col-12 d-flex gap-2"><button class="btn btn-outline-ink" onclick="wiz.step=1;render()">Back</button><button class="btn btn-stamp" onclick="wizNext(2)">Continue</button></div></div>`;
+  } else {
+    const docs=DOC_SUGGESTIONS[wiz.type]||[];
+    body=`
+      <div class="doc-suggest mb-3"><strong>Suggested documents for a ${esc(wiz.type)}${wiz.countries[0]? " ("+esc(wiz.countries.join(", "))+")":""}:</strong>
+        <ul class="mb-0 mt-1">${docs.map(d=>`<li>${d}</li>`).join("")}</ul>
+        <div class="mt-1" style="font-size:.8rem;color:var(--ink-soft)">You can upload these now or later from your case page.</div></div>
+      <div class="card p-3 mb-3">
+        <div class="mono" style="font-size:.75rem;letter-spacing:.1em;color:var(--ink-soft)">SUMMARY</div>
+        <div class="mt-2"><strong>${esc(wiz.type)}</strong> · ${esc(wiz.countries.join(", ")||"—")} · ${esc(wiz.urgency)}${wiz.appt?" · + appointment assistance":""}</div>
+        <div style="color:var(--ink-soft);font-size:.9rem" class="mt-1">${esc(wiz.notes||"No notes")}</div></div>
+      <div class="d-flex gap-2"><button class="btn btn-outline-ink" onclick="wiz.step=2;render()">Back</button>
+      <button class="btn btn-stamp" onclick="submitRequest()">Submit request</button></div>`;
+  }
+  return `<div class="eyebrow">New request</div><h2 class="mb-3">Start a visa assistance request</h2>
+    <div class="wiz-steps">${steps.map((s,i)=>`<span class="wiz-step ${wiz.step===i+1?'on':''}">${i+1} · ${s}</span>`).join("")}</div>
+    <div class="card p-4" style="max-width:760px">${body}</div>`;
+}
+function wizNext(step){
+  if(step===1){
+    wiz.type=$("#wType").value;
+    wiz.countries=[...$("#wCountries").selectedOptions].map(o=>o.value);
+    if(!wiz.countries.length){toast("Select at least one destination country.");return;}
+    wiz.step=2;
+  } else {
+    wiz.urgency=$("#wUrg").value; wiz.appt=$("#wAppt").checked; wiz.notes=$("#wNotes").value.trim(); wiz.step=3;
+  }
+  render();
+}
+function submitRequest(){
+  const agents=DB.users.filter(u=>u.role==="agent");
+  const agent=agents[Math.floor(Math.random()*agents.length)];
+  const id="VG-"+(++seq);
+  const r={id,userId:me.id,agentId:agent.id,type:wiz.type,countries:wiz.countries,urgency:wiz.urgency,status:"Pending",created:Date.now(),notes:wiz.notes,
+    appointment:{requested:wiz.appt,status:wiz.appt?"Requested":"",note:""},
+    timeline:[{t:Date.now(),e:"Request submitted"},{t:Date.now(),e:"Assigned to "+agent.name}]};
+  DB.requests.unshift(r);
+  DB.chats[id]=[{from:"sys",text:"Chat started — messages are saved to your case file.",t:Date.now()},
+    {from:agent.id,text:`Hi ${me.name.split(" ")[0]}, I'm ${agent.name.split(" ")[0]}, your case manager for ${wiz.type} (${wiz.countries.join(", ")}). I'll review your details and message you here shortly. Meanwhile, you can start uploading the suggested documents.`,t:Date.now()+1000}];
+  notify(me.id,`Request ${id} submitted — assigned to ${agent.name}.`);
+  notify(agent.id,`New request ${id} from ${me.name}.`);
+  wiz={step:1,type:"",countries:[],urgency:"Standard",notes:"",appt:false};
+  toast("Request submitted — case "+id+" created.");
+  nav("requestDetail",id);
+}
+
+function custRequests(){ return `<div class="eyebrow">Requests</div><h2 class="mb-4">My requests</h2>`+reqTable(myReqs()); }
+
+/* --- request detail (shared by all roles) --- */
+function requestDetail(){
+  const r=DB.requests.find(x=>x.id===pageArg);
+  if(!r) return "<p>Request not found.</p>";
+  const cust=userById(r.userId), agent=userById(r.agentId);
+  const docs=DB.documents.filter(d=>d.reqId===r.id);
+  const canManage = me.role!=="customer";
+  return `
+  <button class="btn btn-sm btn-outline-ink mb-3" onclick="nav('${me.role==="customer"?"requests":me.role==="agent"?"queue":"allRequests"}')">← Back</button>
+  <div class="d-flex flex-wrap align-items-center gap-3 mb-1">
+    <h2 class="mb-0 mono">${r.id}</h2>${stampHTML(r.status)}
+    ${r.urgency==="Urgent"?'<span class="stamp-badge st-urgent">Urgent</span>':""}
+  </div>
+  <p style="color:var(--ink-soft)">${esc(r.type)} · ${esc(r.countries.join(", "))} · created ${fmtD(r.created)} · customer: <strong>${esc(cust?.name)}</strong> · case manager: <strong>${esc(agent?.name||"Unassigned")}</strong></p>
+  ${canManage?`<div class="card p-3 mb-4"><div class="row g-2 align-items-end">
+     <div class="col-md-4"><label class="form-label">Update status</label>
+       <select class="form-select" id="stSel"><option ${r.status==="Pending"?"selected":""}>Pending</option><option ${r.status==="In Review"?"selected":""}>In Review</option><option ${r.status==="Completed"?"selected":""}>Completed</option></select></div>
+     ${me.role==="admin"?`<div class="col-md-4"><label class="form-label">Assign agent</label>
+       <select class="form-select" id="agSel">${DB.users.filter(u=>u.role==="agent").map(a=>`<option value="${a.id}" ${a.id===r.agentId?"selected":""}>${esc(a.name)}</option>`).join("")}</select></div>`:""}
+     <div class="col-md-3"><button class="btn btn-ink w-100" onclick="updateReq('${r.id}')">Save</button></div></div></div>`:""}
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <h5>Chat ${me.role==="admin"?'<span class="stamp-badge st-inreview ms-2" style="transform:none">Monitoring</span>':""}</h5>
+      <div class="chat-box">
+        <div class="chat-msgs" id="chatMsgs">${(DB.chats[r.id]||[]).map(m=>chatBubble(m)).join("")}</div>
+        ${me.role==="admin"?'<div class="p-2 text-center mono" style="font-size:.72rem;border-top:1px solid var(--line);color:var(--ink-soft)">READ-ONLY ADMIN VIEW · FULL HISTORY RETAINED</div>':
+        `<div class="chat-input">
+          <label class="btn btn-outline-ink btn-sm mb-0" title="Attach file">📎<input type="file" hidden onchange="chatFile('${r.id}',this)"></label>
+          <input class="form-control form-control-sm" id="chatText" placeholder="Type a message…" onkeydown="if(event.key==='Enter')sendChat('${r.id}')">
+          <button class="btn btn-stamp btn-sm" onclick="sendChat('${r.id}')">Send</button></div>`}
+      </div>
+      <div class="mt-2 mono" style="font-size:.7rem;color:var(--ink-soft)">Chat history is saved permanently to the case file.</div>
+    </div>
+    <div class="col-lg-5">
+      <h5>Documents (${docs.length})</h5>
+      ${me.role==="customer"?`<div class="drop mb-2" id="dropZone" onclick="$('#fileInput').click()">Drop files here or click to upload<br><span class="mono" style="font-size:.7rem">PDF · JPG · PNG · DOCX — max 10 MB</span></div>
+      <input type="file" id="fileInput" hidden multiple accept=".pdf,.jpg,.jpeg,.png,.docx" onchange="handleFiles(this.files)">`:""}
+      <div class="d-grid gap-2 mb-4">${docs.map(d=>docCard(d,canManage)).join("")||'<div style="color:var(--ink-soft);font-size:.9rem">No documents uploaded yet.</div>'}</div>
+      ${r.appointment?.requested?`<h5>Appointment assistance</h5>
+        <div class="card p-3 mb-3"><div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div><strong>${esc(r.appointment.status||"Requested")}</strong><div style="font-size:.85rem;color:var(--ink-soft)">${esc(r.appointment.note||"An agent will search for available embassy slots.")}</div></div>
+        ${canManage&&me.role!=="admin"?`<button class="btn btn-sm btn-outline-ink" onclick="apptUpdate('${r.id}')">Update</button>`:""}</div></div>`:
+        me.role==="customer"?`<button class="btn btn-outline-ink btn-sm mb-3" onclick="reqAppt('${r.id}')">📅 Request appointment assistance</button>`:""}
+      <h5>Timeline</h5>
+      <div class="timeline">${r.timeline.slice().reverse().map(t=>`<div class="tl"><strong>${esc(t.e)}</strong><br><span class="mono" style="font-size:.72rem;color:var(--ink-soft)">${fmtT(t.t)}</span></div>`).join("")}</div>
+    </div>
+  </div>`;
+}
+function chatBubble(m){
+  if(m.from==="sys") return `<div class="bubble sys">${esc(m.text)}</div>`;
+  const mine = m.from===me.id;
+  const who = userById(m.from);
+  return `<div class="bubble ${mine?"me":"them"}"><span class="who">${esc(who?.name||"User")}${who?.role==="agent"?" · Agent":""} · ${fmtT(m.t)}</span>${esc(m.text)}${m.file?`<span class="file-chip">📄 ${esc(m.file)}</span>`:""}</div>`;
+}
+function sendChat(reqId){
+  const inp=$("#chatText"); const text=inp.value.trim(); if(!text) return;
+  DB.chats[reqId].push({from:me.id,text,t:Date.now()});
+  inp.value="";
+  // simulate the other side replying (replace with Socket.io / Firebase in production)
+  const r=DB.requests.find(x=>x.id===reqId);
+  const otherId = me.role==="customer" ? r.agentId : r.userId;
+  if(otherId){
+    setTimeout(()=>{
+      const replies = me.role==="customer"
+        ? ["Thanks — noted on your case file. I'll get back to you shortly.","Got it. I'll review this and update your checklist today.","Understood. Checking with the appointment desk and will confirm here."]
+        : ["Thank you for the update!","Okay, I'll do that today.","Great, thanks for letting me know."];
+      DB.chats[reqId].push({from:otherId,text:replies[Math.floor(Math.random()*replies.length)],t:Date.now()});
+      notify(me.id,`New message on ${reqId}.`);
+      if(currentPage==="requestDetail"&&pageArg===reqId) render();
+    },1400);
+  }
+  render();
+}
+function chatFile(reqId,input){
+  const f=input.files[0]; if(!f) return;
+  DB.chats[reqId].push({from:me.id,text:"Shared a file:",file:f.name,t:Date.now()});
+  render();
+}
+function reqAppt(reqId){
+  const r=DB.requests.find(x=>x.id===reqId);
+  r.appointment={requested:true,status:"Requested",note:""};
+  r.timeline.push({t:Date.now(),e:"Appointment assistance requested"});
+  notify(r.agentId,`Appointment assistance requested on ${reqId}.`);
+  toast("Appointment assistance requested."); render();
+}
+function apptUpdate(reqId){
+  const r=DB.requests.find(x=>x.id===reqId);
+  const status=prompt("Appointment status (e.g. Searching for slots / Slot confirmed):",r.appointment.status||"Searching for slots");
+  if(status===null) return;
+  const note=prompt("Note for the customer (optional):",r.appointment.note||"");
+  r.appointment.status=status; r.appointment.note=note||"";
+  r.timeline.push({t:Date.now(),e:"Appointment update: "+status});
+  notify(r.userId,`${reqId}: appointment update — ${status}.`);
+  toast("Appointment updated."); render();
+}
+function updateReq(reqId){
+  const r=DB.requests.find(x=>x.id===reqId);
+  const st=$("#stSel").value;
+  if(st!==r.status){ r.status=st; r.timeline.push({t:Date.now(),e:"Status changed to "+st}); notify(r.userId,`${reqId} status changed to ${st}.`); }
+  const ag=$("#agSel"); if(ag && ag.value!==r.agentId){ r.agentId=ag.value; r.timeline.push({t:Date.now(),e:"Assigned to "+userById(ag.value).name}); notify(ag.value,`You've been assigned ${reqId}.`); }
+  toast("Case updated."); render();
+}
+
+/* --- documents --- */
+function docCard(d,canReview){
+  const fb = d.fbStatus==="ok" ? `<span class="stamp-badge st-completed" style="transform:none">Accepted</span>`
+    : d.fbStatus==="fix" ? `<span class="stamp-badge st-urgent" style="transform:none">Fix needed</span>` : "";
+  return `<div class="doc-card"><div><div class="name">📄 ${esc(d.name)}</div>
+    <div class="meta">${kb(d.size)} · ${fmtT(d.t)} · encrypted at rest</div>
+    ${d.feedback?`<div style="font-size:.82rem;color:var(--ink-soft);margin-top:.2rem">💬 ${esc(d.feedback)}</div>`:""}</div>
+    <div class="d-flex gap-2 align-items-center">${fb}
+    ${canReview?`<button class="btn btn-sm btn-outline-ink" onclick="docFeedback('${d.id}')">Review</button>`:""}</div></div>`;
+}
+function handleFiles(files){
+  const ok=[".pdf",".jpg",".jpeg",".png",".docx"];
+  for(const f of files){
+    const ext=f.name.slice(f.name.lastIndexOf(".")).toLowerCase();
+    if(!ok.includes(ext)){ toast(`"${f.name}" skipped — only PDF, JPG, PNG, DOCX are allowed.`); continue; }
+    if(f.size>10*1024*1024){ toast(`"${f.name}" skipped — files must be under 10 MB.`); continue; }
+    DB.documents.push({id:"d"+(++seq),reqId:pageArg,userId:me.id,name:f.name,size:f.size,t:Date.now(),feedback:"",fbStatus:""});
+    const r=DB.requests.find(x=>x.id===pageArg);
+    if(r){ notify(r.agentId,`${me.name} uploaded ${f.name} on ${r.id}.`); }
+  }
+  toast("Upload complete."); render();
+}
+function docFeedback(docId){
+  const d=DB.documents.find(x=>x.id===docId);
+  const fb=prompt("Feedback for the customer:",d.feedback||"");
+  if(fb===null) return;
+  d.feedback=fb;
+  d.fbStatus = confirm("Accept this document? OK = accept, Cancel = needs fixing") ? "ok":"fix";
+  notify(d.userId,`Feedback added on ${d.name}.`);
+  toast("Feedback saved."); render();
+}
+function custDocs(){
+  const docs=DB.documents.filter(d=>d.userId===me.id);
+  const byReq={};
+  docs.forEach(d=>{(byReq[d.reqId]=byReq[d.reqId]||[]).push(d)});
+  return `<div class="eyebrow">Documents</div><h2 class="mb-1">My documents</h2>
+  <p style="color:var(--ink-soft)">Organised by case folder. Upload new files from inside each case page.</p>
+  ${Object.keys(byReq).length? Object.entries(byReq).map(([rid,ds])=>`
+    <h5 class="mono mt-4">📁 ${rid} <button class="btn btn-sm btn-outline-ink ms-2" onclick="nav('requestDetail','${rid}')">Open case</button></h5>
+    <div class="d-grid gap-2">${ds.map(d=>docCard(d,false)).join("")}</div>`).join("")
+   : `<div class="card p-4 text-center" style="color:var(--ink-soft)">No documents yet.</div>`}`;
+}
+function appointments(){
+  const rs=myReqs().filter(r=>r.appointment?.requested);
+  return `<div class="eyebrow">Appointments</div><h2 class="mb-1">Appointment assistance</h2>
+  <p style="color:var(--ink-soft)">Our agents help you find and secure embassy / visa-centre slots. You attend the appointment yourself.</p>
+  ${rs.length? `<div class="d-grid gap-2" style="max-width:640px">${rs.map(r=>`
+    <div class="card p-3"><div class="d-flex justify-content-between flex-wrap gap-2 align-items-center">
+      <div><span class="mono fw-semibold">${r.id}</span> · ${esc(r.type)} · ${esc(r.countries.join(", "))}<br>
+      <strong>${esc(r.appointment.status)}</strong> <span style="color:var(--ink-soft);font-size:.85rem">${esc(r.appointment.note||"")}</span></div>
+      <button class="btn btn-sm btn-outline-ink" onclick="nav('requestDetail','${r.id}')">Open case</button></div></div>`).join("")}</div>`
+   : `<div class="card p-4 text-center" style="color:var(--ink-soft)">No appointment requests yet. Open a case and choose "Request appointment assistance".</div>`}`;
+}
+function profile(){
+  return `<div class="eyebrow">Profile</div><h2 class="mb-4">My profile</h2>
+  <div class="card p-4" style="max-width:560px">
+    <div class="mb-2"><label class="form-label">Full name</label><input class="form-control" id="pName" value="${esc(me.name)}"></div>
+    <div class="mb-2"><label class="form-label">Email</label><input class="form-control" id="pEmail" value="${esc(me.email)}"></div>
+    <div class="mb-2"><label class="form-label">Phone</label><input class="form-control" id="pPhone" value="${esc(me.phone||"")}"></div>
+    <div class="mb-3"><label class="form-label">Nationality</label><input class="form-control" id="pNat" value="${esc(me.nationality||"")}"></div>
+    <button class="btn btn-stamp" onclick="me.name=$('#pName').value;me.email=$('#pEmail').value;me.phone=$('#pPhone').value;me.nationality=$('#pNat').value;$('#userName').textContent=me.name.split(' ')[0];toast('Profile saved.')">Save changes</button>
+    <div class="disc-mini">GDPR: you may request a full export or deletion of your data at any time via support.</div>
+  </div>`;
+}
+
+/* ============ AGENT ============ */
+function agentReqs(){ return DB.requests.filter(r=>r.agentId===me.id); }
+function agentDashboard(){
+  const rs=agentReqs();
+  return `<div class="eyebrow">Agent dashboard</div><h2 class="mb-4">Hello, ${esc(me.name.split(" ")[0])}</h2>
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3"><div class="stat-card"><div class="num">${rs.length}</div><div class="lbl">Assigned cases</div></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-card"><div class="num" style="color:var(--amber)">${rs.filter(r=>r.status==="Pending").length}</div><div class="lbl">Pending</div></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-card"><div class="num" style="color:#3556A6">${rs.filter(r=>r.status==="In Review").length}</div><div class="lbl">In review</div></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-card"><div class="num" style="color:var(--stamp)">${rs.filter(r=>r.status==="Completed").length}</div><div class="lbl">Completed</div></div></div>
+  </div>
+  <h5 class="mb-3">Needs attention first</h5>
+  ${reqTable(rs.filter(r=>r.status!=="Completed").sort((a,b)=>(b.urgency==="Urgent")-(a.urgency==="Urgent")),true)}`;
+}
+function agentQueue(){ return `<div class="eyebrow">Case queue</div><h2 class="mb-4">My case queue</h2>`+reqTable(agentReqs(),true); }
+function docReview(){
+  const ids = me.role==="agent" ? agentReqs().map(r=>r.id) : DB.requests.map(r=>r.id);
+  const docs=DB.documents.filter(d=>ids.includes(d.reqId));
+  return `<div class="eyebrow">Documents</div><h2 class="mb-1">Document review</h2>
+  <p style="color:var(--ink-soft)">Files uploaded by customers on your cases. Leave feedback so they know what to fix.</p>
+  <div class="d-grid gap-2" style="max-width:720px">${docs.map(d=>`
+    <div>${docCard(d,true)}<div class="mono ms-1" style="font-size:.68rem;color:var(--ink-soft)">Case ${d.reqId} · ${esc(userById(d.userId)?.name)}</div></div>`).join("")||"<p>No documents.</p>"}</div>`;
+}
+
+/* ============ ADMIN ============ */
+function adminDashboard(){
+  const rs=DB.requests, us=DB.users.filter(u=>u.role==="customer");
+  const byType={}; rs.forEach(r=>byType[r.type]=(byType[r.type]||0)+1);
+  const max=Math.max(...Object.values(byType),1);
+  const completed=rs.filter(r=>r.status==="Completed").length;
+  const conv=rs.length?Math.round(completed/rs.length*100):0;
+  return `<div class="eyebrow">Admin</div><h2 class="mb-4">Overview</h2>
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3"><div class="stat-card"><div class="num">${us.length}</div><div class="lbl">Customers</div></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-card"><div class="num">${rs.length}</div><div class="lbl">Total requests</div></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-card"><div class="num">${rs.filter(r=>r.status!=="Completed").length}</div><div class="lbl">Active cases</div></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-card"><div class="num" style="color:var(--stamp)">${conv}%</div><div class="lbl">Completion rate</div></div></div>
+  </div>
+  <div class="row g-4">
+    <div class="col-lg-6"><div class="card p-4"><h5 class="mb-3">Requests by service</h5>
+      ${Object.entries(byType).map(([t,n])=>`<div class="bar-row"><span>${esc(t)}</span><div class="bar-track"><div class="bar-fill" style="width:${n/max*100}%"></div></div><span class="mono">${n}</span></div>`).join("")}
+    </div></div>
+    <div class="col-lg-6"><div class="card p-4"><h5 class="mb-3">Latest requests</h5>
+      ${rs.slice(0,4).map(r=>`<div class="d-flex justify-content-between align-items-center py-2" style="border-bottom:1px dashed var(--line)">
+        <span><span class="mono fw-semibold">${r.id}</span> · ${esc(userById(r.userId)?.name)}</span>${stampHTML(r.status)}</div>`).join("")}
+    </div></div>
+  </div>`;
+}
+function adminRequests(){ return `<div class="eyebrow">Admin</div><h2 class="mb-4">All service requests</h2>`+reqTable(DB.requests,true); }
+function adminUsers(){
+  return `<div class="eyebrow">Admin</div><h2 class="mb-4">Users &amp; roles</h2>
+  <div class="card p-0"><div class="table-responsive"><table class="table mb-0">
+    <thead><tr><th>Name</th><th>Email</th><th>Role</th><th></th></tr></thead>
+    <tbody>${DB.users.map(u=>`<tr><td>${esc(u.name)}</td><td class="mono" style="font-size:.82rem">${esc(u.email)}</td>
+      <td><select class="form-select form-select-sm" style="max-width:150px" onchange="u_role('${u.id}',this.value)" ${u.id===me.id?"disabled":""}>
+        ${["customer","agent","admin"].map(r=>`<option ${u.role===r?"selected":""}>${r}</option>`).join("")}</select></td>
+      <td class="text-end">${u.id!==me.id?`<button class="btn btn-sm btn-outline-danger" onclick="u_del('${u.id}')">Remove</button>`:'<span class="mono" style="font-size:.7rem">YOU</span>'}</td></tr>`).join("")}
+    </tbody></table></div></div>`;
+}
+function u_role(id,role){ userById(id).role=role; toast("Role updated."); }
+function u_del(id){ if(!confirm("Remove this user? Their cases will remain on file (GDPR erasure would be handled server-side).")) return; DB.users=DB.users.filter(u=>u.id!==id); render(); }
+function adminCategories(){
+  return `<div class="eyebrow">Admin</div><h2 class="mb-4">Service categories</h2>
+  <div class="card p-4" style="max-width:560px">
+    <div class="d-grid gap-2 mb-3">${DB.categories.map((c,i)=>`
+      <div class="d-flex justify-content-between align-items-center" style="border:1px solid var(--line);border-radius:8px;padding:.5rem .9rem">
+        <span>${esc(c)}</span><button class="btn btn-sm btn-outline-danger" onclick="DB.categories.splice(${i},1);render()">Delete</button></div>`).join("")}</div>
+    <div class="d-flex gap-2"><input class="form-control" id="newCat" placeholder="New category, e.g. Golden Visa">
+      <button class="btn btn-stamp" onclick="const v=$('#newCat').value.trim(); if(v){DB.categories.push(v);render()}">Add</button></div>
+  </div>`;
+}
+function adminContent(){
+  return `<div class="eyebrow">Admin</div><h2 class="mb-1">Content — FAQs</h2>
+  <p style="color:var(--ink-soft)">These entries feed the public FAQ page and the future AI chatbot's knowledge base.</p>
+  <div class="card p-4" style="max-width:720px">
+    <div class="d-grid gap-3 mb-3">${DB.faqs.map((f,i)=>`
+      <div style="border:1px solid var(--line);border-radius:8px;padding:.8rem 1rem">
+        <div class="d-flex justify-content-between gap-2"><strong>${esc(f.q)}</strong>
+        <button class="btn btn-sm btn-outline-danger" onclick="DB.faqs.splice(${i},1);render()">Delete</button></div>
+        <div style="font-size:.9rem;color:var(--ink-soft)">${esc(f.a)}</div></div>`).join("")}</div>
+    <div class="row g-2"><div class="col-12"><input class="form-control" id="fq" placeholder="Question"></div>
+    <div class="col-12"><textarea class="form-control" id="fa" rows="2" placeholder="Answer"></textarea></div>
+    <div class="col-12"><button class="btn btn-stamp" onclick="const q=$('#fq').value.trim(),a=$('#fa').value.trim(); if(q&&a){DB.faqs.push({q,a});render()}">Add FAQ</button></div></div>
+  </div>`;
+}
+function adminMonitor(){
+  return `<div class="eyebrow">Admin</div><h2 class="mb-1">Chat monitor</h2>
+  <p style="color:var(--ink-soft)">Read-only oversight of all customer–agent conversations. Open a case to view its full saved history.</p>
+  <div class="d-grid gap-2" style="max-width:720px">${Object.entries(DB.chats).map(([rid,msgs])=>{
+    const r=DB.requests.find(x=>x.id===rid); if(!r) return "";
+    const last=msgs[msgs.length-1];
+    return `<div class="card p-3 req-row" onclick="nav('requestDetail','${rid}')">
+      <div class="d-flex justify-content-between flex-wrap gap-2">
+        <span><span class="mono fw-semibold">${rid}</span> · ${esc(userById(r.userId)?.name)} ↔ ${esc(userById(r.agentId)?.name||"—")}</span>
+        <span class="mono" style="font-size:.72rem;color:var(--ink-soft)">${msgs.length} messages · last ${fmtT(last.t)}</span></div>
+      <div style="font-size:.85rem;color:var(--ink-soft);margin-top:.25rem">“${esc((last.text||"").slice(0,90))}${(last.text||"").length>90?"…":""}”</div></div>`;
+  }).join("")}</div>`;
+}
+</script>
+</body>
+</html>

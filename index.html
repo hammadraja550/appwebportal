@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VisaGuide — Visa Assistance & Document Preparation</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,300..800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1B2B4B;          /* passport-cover navy */
+  --ink-soft:#33456B;
+  --paper:#F6F7F4;        /* cool document paper */
+  --card:#FFFFFF;
+  --stamp:#0E7C66;        /* approved-stamp green */
+  --stamp-red:#BE4438;    /* urgent stamp red */
+  --foil:#C9A227;         /* gold foil, tiny doses */
+  --line:#DCE0DA;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+  --sans:'Archivo',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto} *{animation:none!important;transition:none!important}}
+body{font-family:var(--sans);background:var(--paper);color:var(--ink);line-height:1.6}
+h1,h2,h3,h4{font-family:var(--sans);font-weight:700;letter-spacing:-.01em}
+.display-hero{font-size:clamp(2.4rem,5.4vw,4.1rem);line-height:1.04;font-weight:800;font-stretch:112%;letter-spacing:-.025em}
+.eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--stamp);font-weight:600}
+a{color:var(--stamp)}
+.btn{border-radius:6px;font-weight:600;padding:.65rem 1.35rem}
+.btn-ink{background:var(--ink);color:#fff;border:1px solid var(--ink)}
+.btn-ink:hover{background:var(--ink-soft);color:#fff}
+.btn-stamp{background:var(--stamp);color:#fff;border:1px solid var(--stamp)}
+.btn-stamp:hover{background:#0A6553;color:#fff}
+.btn-outline-ink{border:1.5px solid var(--ink);color:var(--ink)}
+.btn-outline-ink:hover{background:var(--ink);color:#fff}
+.btn:focus-visible,a:focus-visible{outline:3px solid var(--foil);outline-offset:2px}
+
+/* Nav */
+.navbar{background:var(--paper);border-bottom:1px solid var(--line)}
+.navbar-brand{font-weight:800;font-stretch:115%;letter-spacing:-.02em;color:var(--ink)!important;font-size:1.3rem}
+.navbar-brand .foil{color:var(--foil)}
+.nav-link{color:var(--ink)!important;font-weight:500;font-size:.94rem}
+.nav-link:hover{color:var(--stamp)!important}
+
+/* MRZ strip — signature motif (machine-readable zone of a passport) */
+.mrz{font-family:var(--mono);font-size:.78rem;letter-spacing:.14em;color:rgba(255,255,255,.55);background:var(--ink);padding:.55rem 0;white-space:nowrap;overflow:hidden;user-select:none}
+.mrz span{display:inline-block;padding-left:100%;animation:mrz 38s linear infinite}
+@keyframes mrz{to{transform:translateX(-100%)}}
+.mrz-static{font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;color:var(--ink-soft);opacity:.55;overflow:hidden;white-space:nowrap}
+
+/* Hero */
+.hero{padding:5rem 0 4rem}
+.hero .lead{color:var(--ink-soft);max-width:34rem;font-size:1.08rem}
+.passport-card{background:var(--ink);color:#fff;border-radius:14px;padding:1.6rem 1.7rem;box-shadow:0 24px 60px -24px rgba(27,43,75,.5);position:relative;max-width:420px;transform:rotate(-1.2deg)}
+.passport-card .crest{color:var(--foil);font-size:1.6rem}
+.passport-card .row-line{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;border-bottom:1px dashed rgba(255,255,255,.18);padding:.5rem 0;color:rgba(255,255,255,.85)}
+.passport-card .row-line b{color:#fff;font-weight:600}
+.stamp{position:absolute;top:-18px;right:-14px;transform:rotate(8deg);border:2.5px dashed var(--stamp);color:var(--stamp);background:var(--paper);font-family:var(--mono);font-weight:600;font-size:.72rem;letter-spacing:.14em;padding:.45rem .8rem;border-radius:6px;text-transform:uppercase;box-shadow:0 6px 18px rgba(14,124,102,.25)}
+
+/* Sections */
+section{padding:4.5rem 0}
+.section-alt{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.svc-card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1.6rem;height:100%;transition:transform .15s ease,box-shadow .15s ease}
+.svc-card:hover{transform:translateY(-3px);box-shadow:0 14px 34px -18px rgba(27,43,75,.35)}
+.svc-card .ic{width:44px;height:44px;border-radius:8px;background:rgba(14,124,102,.1);color:var(--stamp);display:flex;align-items:center;justify-content:center;font-size:1.25rem;margin-bottom:1rem}
+.svc-card h3{font-size:1.08rem}
+.svc-card p{color:var(--ink-soft);font-size:.92rem;margin:0}
+
+.step{border-left:2px dashed var(--line);padding:0 0 2rem 1.5rem;position:relative}
+.step:last-child{padding-bottom:0}
+.step::before{content:attr(data-step);position:absolute;left:-17px;top:0;width:32px;height:32px;border-radius:50%;background:var(--ink);color:#fff;font-family:var(--mono);font-size:.8rem;display:flex;align-items:center;justify-content:center;font-weight:600}
+.step h4{font-size:1.02rem;margin-bottom:.25rem}
+.step p{color:var(--ink-soft);font-size:.92rem;margin:0}
+
+.country-chip{font-family:var(--mono);font-size:.8rem;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:.45rem 1rem;display:inline-flex;gap:.5rem;align-items:center;margin:.25rem}
+
+/* Disclaimer band */
+.disclaimer{background:#FDF6EC;border:1.5px dashed var(--stamp-red);border-radius:10px;padding:1.5rem 1.75rem}
+.disclaimer .tag{font-family:var(--mono);color:var(--stamp-red);font-weight:600;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase}
+.disclaimer p{margin:.5rem 0 0;color:var(--ink);font-size:.95rem}
+
+.accordion-button{font-weight:600;color:var(--ink)}
+.accordion-button:not(.collapsed){background:rgba(14,124,102,.08);color:var(--stamp)}
+.accordion-item{border-color:var(--line)}
+
+footer{background:var(--ink);color:rgba(255,255,255,.8);padding:3.5rem 0 0;font-size:.92rem}
+footer a{color:rgba(255,255,255,.85);text-decoration:none}
+footer a:hover{color:var(--foil)}
+footer h5{color:#fff;font-size:.95rem;font-weight:700;letter-spacing:.02em}
+.foot-disclaimer{border-top:1px solid rgba(255,255,255,.15);margin-top:2.5rem;padding:1.25rem 0;font-size:.8rem;color:rgba(255,255,255,.6)}
+</style>
+</head>
+<body>
+
+<!-- MRZ ticker (signature motif) -->
+<div class="mrz" aria-hidden="true"><span>P&lt;VISAGUIDE&lt;&lt;ASSISTANCE&lt;&lt;NOT&lt;A&lt;GOVERNMENT&lt;AGENCY&lt;&lt;GUIDANCE&lt;ONLY&lt;&lt;UK&lt;USA&lt;CANADA&lt;SCHENGEN&lt;UAE&lt;&lt;DOCUMENT&lt;PREPARATION&lt;&lt;APPOINTMENT&lt;SUPPORT&lt;&lt;EXPERT&lt;REFERRALS&lt;&lt;&lt;&lt;&lt;&lt;</span></div>
+
+<nav class="navbar navbar-expand-lg sticky-top">
+  <div class="container">
+    <a class="navbar-brand" href="#">Visa<span class="foil">Guide</span></a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+    <div class="collapse navbar-collapse" id="nav">
+      <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+        <li class="nav-item"><a class="nav-link" href="#services">Services</a></li>
+        <li class="nav-item"><a class="nav-link" href="#how">How it works</a></li>
+        <li class="nav-item"><a class="nav-link" href="#countries">Countries</a></li>
+        <li class="nav-item"><a class="nav-link" href="#faq">FAQs</a></li>
+        <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+        <li class="nav-item ms-lg-2"><a class="btn btn-outline-ink btn-sm" href="portal.html">Sign in</a></li>
+        <li class="nav-item"><a class="btn btn-stamp btn-sm" href="portal.html#register">Get started</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <div class="eyebrow mb-3">Visa assistance · Document preparation · Appointment support</div>
+        <h1 class="display-hero mb-3">Your visa application, prepared right the first time.</h1>
+        <p class="lead mb-4">We help you fill application forms correctly, prepare the exact documents your embassy expects, and secure appointment slots — with a dedicated case manager and real-time chat support from start to finish.</p>
+        <div class="d-flex flex-wrap gap-3 mb-4">
+          <a class="btn btn-stamp btn-lg" href="portal.html#register">Start a request</a>
+          <a class="btn btn-outline-ink btn-lg" href="#how">See how it works</a>
+        </div>
+        <div class="mrz-static">CASE&lt;TRACKING&lt;&lt;SECURE&lt;UPLOADS&lt;&lt;LIVE&lt;CHAT&lt;&lt;EXPERT&lt;REVIEW&lt;&lt;&lt;&lt;</div>
+      </div>
+      <div class="col-lg-5 d-flex justify-content-lg-end justify-content-center">
+        <div class="passport-card">
+          <div class="stamp">Docs Verified</div>
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="crest">✦</span>
+            <span style="font-family:var(--mono);font-size:.7rem;letter-spacing:.2em;color:rgba(255,255,255,.6)">CASE FILE · VG-2481</span>
+          </div>
+          <div class="row-line"><span>SERVICE</span><b>UK Visitor Visa</b></div>
+          <div class="row-line"><span>STATUS</span><b style="color:#7FD6C2">In Review</b></div>
+          <div class="row-line"><span>DOCUMENTS</span><b>6 of 7 uploaded</b></div>
+          <div class="row-line"><span>APPOINTMENT</span><b>Slot search active</b></div>
+          <div class="row-line" style="border:none"><span>CASE MANAGER</span><b>Amna R.</b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- SERVICES -->
+<section id="services" class="section-alt">
+  <div class="container">
+    <div class="eyebrow mb-2">What we do</div>
+    <h2 class="mb-4">Guidance at every step — you stay in control</h2>
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3"><div class="svc-card"><div class="ic">✍</div><h3>Form filling assistance</h3><p>We review your details and help you complete application forms accurately for the UK, USA, Canada, Schengen, UAE and more.</p></div></div>
+      <div class="col-md-6 col-lg-3"><div class="svc-card"><div class="ic">🗂</div><h3>Document preparation</h3><p>A tailored checklist for your visa type, plus drafting help for cover letters, invitation letters and sponsorship documents.</p></div></div>
+      <div class="col-md-6 col-lg-3"><div class="svc-card"><div class="ic">📅</div><h3>Appointment assistance</h3><p>Our agents help you find and secure embassy and visa-centre appointment slots, with alerts when your booking is confirmed.</p></div></div>
+      <div class="col-md-6 col-lg-3"><div class="svc-card"><div class="ic">⚖</div><h3>Expert referrals</h3><p>For complex cases we connect you with independent immigration lawyers and consultants for professional legal advice.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-5">
+        <div class="eyebrow mb-2">How it works</div>
+        <h2 class="mb-3">From first question to submitted application</h2>
+        <p style="color:var(--ink-soft)">Everything happens inside your secure dashboard: requests, uploads, chat and status updates in one place. You submit your application yourself, through the official channel — we make sure it's ready.</p>
+        <a class="btn btn-ink mt-2" href="portal.html#register">Create your account</a>
+      </div>
+      <div class="col-lg-7">
+        <div class="step" data-step="1"><h4>Tell us about your trip</h4><p>Choose the visa type, destination country and urgency in a short step-by-step form.</p></div>
+        <div class="step" data-step="2"><h4>Upload your documents</h4><p>Passport, photos, bank statements — upload securely (PDF, images, DOCX). We review each file and give feedback.</p></div>
+        <div class="step" data-step="3"><h4>Work with your case manager</h4><p>Chat in real time, get your forms filled correctly, and receive a complete document pack ready for submission.</p></div>
+        <div class="step" data-step="4"><h4>Book and submit</h4><p>We help you secure an appointment slot. You submit your application at the embassy or official channel — and track everything in your dashboard.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COUNTRIES -->
+<section id="countries" class="section-alt">
+  <div class="container">
+    <div class="eyebrow mb-2">Coverage</div>
+    <h2 class="mb-3">Global assistance, focused on the busiest routes</h2>
+    <p style="color:var(--ink-soft);max-width:38rem">Tourist, student, work, business and family visas. Multi-country selection is supported when you create a request.</p>
+    <div class="mt-3">
+      <span class="country-chip">🇬🇧 United Kingdom</span>
+      <span class="country-chip">🇺🇸 United States</span>
+      <span class="country-chip">🇨🇦 Canada</span>
+      <span class="country-chip">🇪🇺 Schengen Area</span>
+      <span class="country-chip">🇦🇪 UAE</span>
+      <span class="country-chip">🇦🇺 Australia</span>
+      <span class="country-chip">🇹🇷 Türkiye</span>
+      <span class="country-chip">🇲🇾 Malaysia</span>
+      <span class="country-chip">+ many more</span>
+    </div>
+  </div>
+</section>
+
+<!-- DISCLAIMER (mandatory) -->
+<section id="disclaimer" style="padding-top:0">
+  <div class="container">
+    <div class="disclaimer">
+      <span class="tag">Important — please read</span>
+      <p><strong>We are not a government agency, embassy, or visa-issuing authority. We do not process or approve visa applications.</strong> We provide guidance, assistance, and document preparation services only. Users are responsible for submitting their applications to the respective embassies or official channels. We may connect users with independent immigration lawyers or experts for professional legal advice.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" class="section-alt">
+  <div class="container">
+    <div class="eyebrow mb-2">FAQs</div>
+    <h2 class="mb-4">Common questions</h2>
+    <div class="accordion" id="faqAcc" style="max-width:52rem">
+      <div class="accordion-item">
+        <h3 class="accordion-header"><button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#q1">Can you guarantee my visa will be approved?</button></h3>
+        <div id="q1" class="accordion-collapse collapse show" data-bs-parent="#faqAcc"><div class="accordion-body">No. Visa decisions are made solely by embassies and immigration authorities. We help you present the strongest, most complete application possible, but no service can guarantee approval — and you should be cautious of anyone who claims otherwise.</div></div>
+      </div>
+      <div class="accordion-item">
+        <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q2">Do you submit the application for me?</button></h3>
+        <div id="q2" class="accordion-collapse collapse" data-bs-parent="#faqAcc"><div class="accordion-body">You submit the application yourself through the official embassy or visa-centre channel. We prepare your forms and documents so they're ready, and guide you through the submission process step by step.</div></div>
+      </div>
+      <div class="accordion-item">
+        <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q3">How are my documents kept secure?</button></h3>
+        <div id="q3" class="accordion-collapse collapse" data-bs-parent="#faqAcc"><div class="accordion-body">Files are transferred over SSL, stored encrypted, and organised in a private folder only you and your assigned case manager can access. We follow GDPR principles: you can request a copy or deletion of your data at any time.</div></div>
+      </div>
+      <div class="accordion-item">
+        <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q4">What if my case needs a lawyer?</button></h3>
+        <div id="q4" class="accordion-collapse collapse" data-bs-parent="#faqAcc"><div class="accordion-body">If your case involves refusals, appeals or complex circumstances, we can refer you to independent immigration lawyers. They advise you directly — we are not a law firm and do not provide legal advice ourselves.</div></div>
+      </div>
+      <div class="accordion-item">
+        <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q5">How do I track my request?</button></h3>
+        <div id="q5" class="accordion-collapse collapse" data-bs-parent="#faqAcc"><div class="accordion-body">Every request has a live status — Pending, In Review, or Completed — visible in your dashboard, with in-app notifications and email alerts whenever something changes or your case manager sends a message.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-5">
+        <div class="eyebrow mb-2">Contact</div>
+        <h2 class="mb-3">Talk to us before you start</h2>
+        <p style="color:var(--ink-soft)">Not sure which visa route fits? Send us a message and a support agent will reply within one business day. Existing customers get faster answers through dashboard chat.</p>
+        <p class="mrz-static mt-4">SUPPORT&lt;&lt;MON&lt;TO&lt;SAT&lt;&lt;09&lt;00&lt;TO&lt;18&lt;00&lt;&lt;&lt;</p>
+      </div>
+      <div class="col-lg-7">
+        <form id="contactForm" class="svc-card" novalidate>
+          <div class="row g-3">
+            <div class="col-md-6"><label class="form-label" for="cName">Full name</label><input required class="form-control" id="cName" autocomplete="name"></div>
+            <div class="col-md-6"><label class="form-label" for="cEmail">Email</label><input required type="email" class="form-control" id="cEmail" autocomplete="email"></div>
+            <div class="col-12"><label class="form-label" for="cTopic">Topic</label>
+              <select class="form-select" id="cTopic"><option>General question</option><option>Tourist visa</option><option>Student visa</option><option>Work visa</option><option>Appointment help</option><option>Lawyer referral</option></select></div>
+            <div class="col-12"><label class="form-label" for="cMsg">Message</label><textarea required class="form-control" id="cMsg" rows="4"></textarea></div>
+            <div class="col-12"><button class="btn btn-stamp" type="submit">Send message</button>
+              <span id="contactOk" class="ms-3 fw-semibold" style="color:var(--stamp);display:none">Message sent — we'll reply by email.</span></div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="navbar-brand mb-2" style="color:#fff!important">Visa<span class="foil" style="color:var(--foil)">Guide</span></div>
+        <p style="max-width:22rem">Guidance, document preparation and appointment assistance for visa applicants worldwide.</p>
+      </div>
+      <div class="col-6 col-lg-2"><h5>Company</h5><ul class="list-unstyled d-grid gap-2 mt-3"><li><a href="#services">About us</a></li><li><a href="#services">Services</a></li><li><a href="#contact">Contact</a></li></ul></div>
+      <div class="col-6 col-lg-2"><h5>Help</h5><ul class="list-unstyled d-grid gap-2 mt-3"><li><a href="#faq">FAQs</a></li><li><a href="#how">How it works</a></li><li><a href="portal.html">Sign in</a></li></ul></div>
+      <div class="col-6 col-lg-2"><h5>Legal</h5><ul class="list-unstyled d-grid gap-2 mt-3"><li><a href="#disclaimer">Disclaimer</a></li><li><a href="#" onclick="alert('Add your Privacy Policy page here.');return false">Privacy policy</a></li><li><a href="#" onclick="alert('Add your Terms & Conditions page here.');return false">Terms &amp; conditions</a></li></ul></div>
+      <div class="col-6 col-lg-2"><h5>Countries</h5><ul class="list-unstyled d-grid gap-2 mt-3"><li>United Kingdom</li><li>United States</li><li>Canada</li><li>Schengen · UAE</li></ul></div>
+    </div>
+    <div class="foot-disclaimer">
+      We are not a government agency, embassy, or visa-issuing authority. We do not process or approve visa applications. We provide guidance, assistance, and document preparation services only. Users are responsible for submitting their applications to the respective embassies or official channels. We may connect users with independent immigration lawyers or experts for professional legal advice. · © 2026 VisaGuide
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+document.getElementById('contactForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  if(!this.checkValidity()){this.reportValidity();return;}
+  document.getElementById('contactOk').style.display='inline';
+  this.reset();
+});
+</script>
+</body>
+</html>
